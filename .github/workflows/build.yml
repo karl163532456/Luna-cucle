@@ -1,0 +1,35 @@
+
+name: Build Luna APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack project
+        run: |
+          unzip luna_android_project.zip -d project
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Build APK
+        working-directory: project
+        run: |
+          gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: luna-apk
+          path: project/app/build/outputs/apk/debug/app-debug.apk
